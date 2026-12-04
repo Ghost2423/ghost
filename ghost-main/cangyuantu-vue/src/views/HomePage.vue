@@ -82,6 +82,7 @@
           {{ cul.checkin.checked_today ? '✓ 今日已签' : `☀ 签到 +${cul.checkin.reward}` }}
         </button>
         <button class="mc-go" @click="$emit('open-cultivation')">入修炼殿 ›</button>
+        <button class="mc-auction" @click="onMenu({ key: 'auction' })">万宝阁 ›</button>
       </div>
     </section>
 
@@ -230,7 +231,7 @@ import { searchCangyuan, fetchCodex, fetchHomeConfig, fetchCultivation, viewCard
 import { heroImage, sectionImage, itemImage } from '../utils/images'
 
 const props = defineProps({ avatar: { type: Object, default: null } })
-const emit = defineEmits(['logout', 'open-admin', 'open-cultivation', 'open-boardgame', 'open-forum'])
+const emit = defineEmits(['logout', 'open-admin', 'open-cultivation', 'open-boardgame', 'open-forum', 'open-auction'])
 
 const root = ref(null)
 function scrollTop() { if (root.value) root.value.scrollTo({ top: 0, behavior: 'smooth' }) }
@@ -257,6 +258,7 @@ const menus = [
   { key: 'home', label: '首页' },
   { key: 'cultivation', label: '修炼' },
   { key: 'boardgame', label: '太虚弈局' },
+  { key: 'auction', label: '万宝阁' },
   { key: 'deity', label: '神尊殿', type: '神尊' },
   { key: 'gongfa', label: '修炼功法', type: '功法' },
   { key: 'demon', label: '妖魔图鉴', type: '妖魔' },
@@ -279,6 +281,14 @@ function onMenu(m) {
     const a = props.avatar || {}
     if (a.isGuest) { toast('游客无修炼根基，请先觉醒神尊'); return }
     emit('open-cultivation')
+    return
+  }
+  if (m.key === 'auction') {
+    // 万宝阁涉及铜币流转；游客无根基，先行拦截
+    const a = props.avatar || {}
+    if (a.isGuest) { toast('游客无根基，请先觉醒神尊'); return }
+    activeMenu.value = 'auction'
+    emit('open-auction')
     return
   }
   activeMenu.value = m.key
@@ -710,6 +720,10 @@ function toast(msg) {
   background:rgba(45,212,191,.1);color:var(--jade);cursor:pointer;font-family:inherit;
   font-size:12px;letter-spacing:2px;transition:.15s;flex-shrink:0;white-space:nowrap}
 .mc-go:hover{background:rgba(45,212,191,.2);box-shadow:0 0 18px rgba(45,212,191,.25)}
+.mc-auction{padding:9px 18px;border:1px solid rgba(233,196,106,.45);border-radius:999px;
+  background:rgba(233,196,106,.1);color:var(--gold);cursor:pointer;font-family:inherit;
+  font-size:12px;letter-spacing:2px;transition:.15s;flex-shrink:0;white-space:nowrap}
+.mc-auction:hover{background:rgba(233,196,106,.2);box-shadow:0 0 18px rgba(233,196,106,.25)}
 
 /* ===== 英雄区 ===== */
 .hero{max-width:960px;margin:0 auto;padding:74px 26px 24px;text-align:center;position:relative;z-index:2}

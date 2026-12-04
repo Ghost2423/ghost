@@ -421,6 +421,50 @@ export function fetchBoardGameRank() {
   return request('/api/boardgame/rank')
 }
 
+/* =============================================================
+ * 万宝阁拍卖行 API（上架费 / 出价 / 一口价 / 撤拍均校验 name+spell）
+ * ============================================================= */
+
+/** 拍品列表：GET /api/auction/items?category=&keyword=&sort=&viewer= */
+export function fetchAuctionItems(opts = {}) {
+  const q = new URLSearchParams()
+  if (opts.category) q.set('category', opts.category)
+  if (opts.keyword) q.set('keyword', opts.keyword)
+  if (opts.sort) q.set('sort', opts.sort)
+  if (opts.viewer) q.set('viewer', opts.viewer)
+  return request('/api/auction/items' + (q.toString() ? '?' + q.toString() : ''))
+}
+
+/** 拍品详情（含出价记录）：GET /api/auction/item?id=&viewer= */
+export function fetchAuctionItem(id, viewer = '') {
+  return request('/api/auction/item?id=' + encodeURIComponent(id) + '&viewer=' + encodeURIComponent(viewer || ''))
+}
+
+/** 我的拍卖：POST /api/auction/my {name, spell}（个人数据需凭证） */
+export function fetchAuctionMine(cred) {
+  return request('/api/auction/my', jsonPost({ ...cred }))
+}
+
+/** 上架拍品：POST /api/auction/create */
+export function createAuctionListing(cred, item) {
+  return request('/api/auction/create', jsonPost({ ...cred, ...item }))
+}
+
+/** 出价：POST /api/auction/bid */
+export function bidAuctionListing(cred, listingId, amount) {
+  return request('/api/auction/bid', jsonPost({ ...cred, listing_id: listingId, amount }))
+}
+
+/** 一口价成交：POST /api/auction/buy */
+export function buyAuctionListing(cred, listingId) {
+  return request('/api/auction/buy', jsonPost({ ...cred, listing_id: listingId }))
+}
+
+/** 撤拍：POST /api/auction/cancel */
+export function cancelAuctionListing(cred, listingId) {
+  return request('/api/auction/cancel', jsonPost({ ...cred, listing_id: listingId }))
+}
+
 /* ===== 道具 ===== */
 /** 道具背包与图鉴：GET /api/boardgame/items?name=xx */
 export function fetchBoardItems(name) {

@@ -17,6 +17,7 @@
       @open-cultivation="openCultivation"
       @open-boardgame="openBoardGame"
       @open-forum="openForum"
+      @open-auction="openAuction"
     />
 
     <!-- 修炼殿（修炼系统：境界/神尊力/秘境/切磋/功法阁） -->
@@ -36,6 +37,13 @@
     <!-- 论道论坛（发帖 / 回帖 / 共鸣 / 板块检索 / 后台论道管理） -->
     <ForumPanel
       v-else-if="view === 'forum'"
+      :avatar="avatar"
+      @go-home="backToHome"
+    />
+
+    <!-- 万宝阁拍卖行（上架 / 竞拍 / 一口价 / 我的拍卖） -->
+    <AuctionHousePanel
+      v-else-if="view === 'auction'"
       :avatar="avatar"
       @go-home="backToHome"
     />
@@ -72,11 +80,12 @@ import AdminPanel from './views/AdminPanel.vue'
 import CultivationPanel from './views/CultivationPanel.vue'
 import BoardGamePanel from './views/BoardGamePanel.vue'
 import ForumPanel from './views/ForumPanel.vue'
+import AuctionHousePanel from './views/AuctionHousePanel.vue'
 
 /* ===== 会话持久化：刷新页面不丢登录态、不丢后台位置 =====
  * 只存当前标签页（sessionStorage，关掉标签即清除）；管理员凭证按项目约定明文存储。 */
 const SESSION_KEY = 'cy_session_v1'
-const VALID_VIEWS = ['auth', 'home', 'cultivation', 'boardgame', 'forum', 'admin-login', 'admin']
+const VALID_VIEWS = ['auth', 'home', 'cultivation', 'boardgame', 'forum', 'auction', 'admin-login', 'admin']
 function readSession() {
   try { return JSON.parse(sessionStorage.getItem(SESSION_KEY) || '{}') || {} } catch (e) { return {} }
 }
@@ -85,7 +94,7 @@ const saved = readSession()
 // 登录 / 注册 双视图切换
 const mode = ref(saved.mode === 'register' ? 'register' : 'login')
 
-// 视图：'auth' 登录注册 | 'home' 首页 | 'cultivation' 修炼殿 | 'forum' 论道论坛 | 'admin-login' 后台登录 | 'admin' 后台管理
+// 视图：'auth' 登录注册 | 'home' 首页 | 'cultivation' 修炼殿 | 'forum' 论道论坛 | 'auction' 万宝阁 | 'admin-login' 后台登录 | 'admin' 后台管理
 const view = ref(VALID_VIEWS.includes(saved.view) ? saved.view : 'auth')
 // 当前神尊根基（来自后端 MySQL）
 const avatar = ref(saved.avatar || null)
@@ -98,7 +107,9 @@ const homeKey = ref(0)
 
 // 恢复的视图必须有对应身份，否则退回登录页
 if (view.value === 'admin' && !admin.value) view.value = 'auth'
-if (['home', 'cultivation', 'boardgame', 'forum'].includes(view.value) && !avatar.value) view.value = 'auth'
+if (['home', 'cultivation', 'boardgame', 'forum', 'auction'].includes(view.value) && !avatar.value) view.value = 'auth'
+// 游客无数据库根基：刷新时残留的修炼/弈局/拍卖视图直接退回登录，避免绕过首页拦截
+if (avatar.value && avatar.value.isGuest && ['cultivation', 'boardgame', 'auction'].includes(view.value)) view.value = 'home'
 
 watch([view, avatar, admin, mode], () => {
   try {
@@ -146,6 +157,11 @@ function openBoardGame() {
 // 首页「论道论坛」菜单 → 进入论道坛（游客可浏览，写操作由前端与后端双重拦截）
 function openForum() {
   view.value = 'forum'
+}
+
+// 首页「万宝阁」菜单 → 进入拍卖行（游客已被首页拦截，不会到达此处）
+function openAuction() {
+  view.value = 'auction'
 }
 
 // 管理员登录成功 → 进入后台管理面板

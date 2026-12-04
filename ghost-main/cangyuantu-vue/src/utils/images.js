@@ -34,6 +34,7 @@ export const pageImages = {
   cultivation: imageMap['sec-gongfa'] || heroImage,
   boardgame: imageMap['sec-realm'] || heroImage,
   forum: imageMap['sec-deity'] || heroImage,
+  auction: imageMap['sec-deity'] || heroImage,
   admin: imageMap.tianzun || imageMap.hero || ''
 }
 
